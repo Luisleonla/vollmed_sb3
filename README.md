@@ -146,3 +146,7 @@ Mientras que el JSON recibido luego de la corrección se ve similar a este:
 }
 }
 ```
+## Mensajes de error en las validaciones
+Es posible configurar nuestros propios mensajes de error al momento de que nuestras validaciones fallas, para lo cual tenemos las siguientes dos opciones:
+* Pasar el mensaje deseado como argumento de nuestra anotación: `@NotBlank(message="descripcion-deseada")`
+* Crear un documento en donde crearemos estas configuraciones como en el archivo de este proyecto `ValidationMessages.properties` y después pasando las llaves como argumentos de las anotaciones: `@NotBlank(message="{llave.mensaje}")` 
