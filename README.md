@@ -150,3 +150,59 @@ Mientras que el JSON recibido luego de la corrección se ve similar a este:
 Es posible configurar nuestros propios mensajes de error al momento de que nuestras validaciones fallas, para lo cual tenemos las siguientes dos opciones:
 * Pasar el mensaje deseado como argumento de nuestra anotación: `@NotBlank(message="descripcion-deseada")`
 * Crear un documento en donde crearemos estas configuraciones como en el archivo de este proyecto `ValidationMessages.properties` y después pasando las llaves como argumentos de las anotaciones: `@NotBlank(message="{llave.mensaje}")` 
+
+## Enlazar o subir nuestro proyecto a un servidor dado
+
+Después de haber creado el archivo .jar al ejecutar package encontrado en la carpeta Lifecycle de maven y que se compruebe que los test pasan por completo y que el programa no tiene ningún error. El proceso para subir nuestro proyecto por medio de la consola es el siguiente:
+Nos posicionamos en la ubicación de nuestro proyecto dentro de nuestra consola y validamos que tengamos java instalado así como su version con el comando `java --version`. Posteriormente vamos a ejecutar el archivo jar con el comando `java -jar .\target\"nombre-del-proyecto"-0.0.1-SNAPSHOT.jar`.
+Con esto notaremos que al ejecutarse uno de los logs indica: *No active profile set, falling back to 1 default progile: "default"*.
+Esto indica que ejecutará directamente nuestro archivo `application.properties` lo cual no deseamos pues tendrán acceso a nuestros valores de desarrollo. Por lo que requerimos pasarle como parametro el perfil con el que deseamos que se ejecute, para lo cual debemos modificar el comando anterior usado en la consola por el siguiente: `java -jar .\target\"nombre-del-proyecto"-0.0.1-SNAPSHOT.jar --spring.progiles.active=prod`
+
+Sin embargo nuestro application-pro.properties debe de manejar variables de entorno como una medida de seguridad por lo que aún no conoce cuales son los datos para loggearse. Por ende volveremos a modificar el comando añadiendo al final dichas variables de la siguiente forma: `--DATASOURCE_URL="ruta-de-la-base-de-datos" --DATASOURCE_USERNAME="ruta-de-la-db" --DATASOURCE_PASSWORD="password"`
+
+Como nota adicional hay que mencionar que la ruta al trabajar en nuestros servidores se ve como `jdbc:mysql://localhost/**` sin embargo al momento de trabajar con una página en producción se deberá cambiar ese `localhost` por la dirección IP del proyecto.
+
+## Uso de empaquetado .war
+En este curso el empzquetado utilizado fue del tipo jar, sin embargo en caso de querer usar war, deberemos hacer los siguientes cambios en el archivo por:
+```java
+    <name>api</name> 
+    <packaging>war</packaging>//Agregar esta etiqueta después del name
+```
+Y agregar la dependencia:
+```java
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-tomcat</artifactId>
+  <scope>provided</scope>
+</dependency>
+```
+
+Así mismo en la clase `ApiApplication` indicar su erencia de la clase `SpringBootServletInitializar` y sobreescribir el método `configure`:
+```java
+@SpringBootApplication
+public class ApiApplication extends SpringBootServletInitializer {
+ 
+  @Override
+  protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+    return application.sources(ApiApplication.class);
+  }
+ 
+  public static void main(String[] args) {
+    SpringApplication.run(ApiApplication.class, args);
+  }
+}
+```
+
+## Creación de imágenes nativas
+Para la creación de imagenes nativas es importante considerar que debemos tener instalado Visual Studio y descargar GraalVM con las respectivas consideraciones que cada tecnología requiere(revisar documentación).
+Tendremos que incluir en nuestro archivo pom de nuestro proyecto el siguiente plugin:
+```java
+<plugin>
+  <groupId>org.graalvm.buildtools</groupId>
+  <artifactId>native-maven-plugin</artifactId>
+</plugin>
+```
+
+Y una vez que tengamos todo listo usar el siguiente comando en la terminal: `mvnw.cmd -Pnative native:compile`
+El siguiente pasa denmorará bastante tiempo pues esta realizando un archivo binario y una vez que esté listo lo podremos encontrar en la carpeta target nombrado igual al archivo .jar. 
+Para ejecutarlo debemos utilizar el siguiente comando en la terminal: `.\target\api.exe`
